@@ -1,0 +1,22 @@
+curl 'https://www.facebook.com/syednadeemsarwar' \
+  -H 'accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7' \
+  -H 'accept-language: en-PK,en-GB;q=0.9,en-US;q=0.8,en;q=0.7' \
+  -H 'cache-control: no-cache' \
+  -b 'datr=YRi8Z-Ym6Wb7xRQGCh8awejo; sb=YRi8Z7GnB8NvarGyfAhvlP1D; ps_l=1; ps_n=1; c_user=100006015495001; ar_debug=1; dpr=1.5; fr=1FuSuaszJ328c9Eot.AWdHE3OjVuA2D1OlZM0BF33xeykwFJ_7lJ4Z583ImTqvsdwZOlk.Bof0Z-..AAA.0.0.Bof0Z-.AWfydeqQcbvlsW3KKbZTDyRXFHg; xs=46%3AtDp5NaUKSoq3SQ%3A2%3A1740380341%3A-1%3A-1%3A%3AAcV20Imdbb7rmv5hwDNBVohSxIur02nqdjFM9pL3ReY; presence=C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1753171616728%2C%22v%22%3A1%7D; wd=1707x414' \
+  -H 'dnt: 1' \
+  -H 'dpr: 1.5' \
+  -H 'priority: u=0, i' \
+  -H 'sec-ch-prefers-color-scheme: light' \
+  -H 'sec-ch-ua: "Not)A;Brand";v="8", "Chromium";v="138", "Google Chrome";v="138"' \
+  -H 'sec-ch-ua-full-version-list: "Not)A;Brand";v="8.0.0.0", "Chromium";v="138.0.7204.157", "Google Chrome";v="138.0.7204.157"' \
+  -H 'sec-ch-ua-mobile: ?0' \
+  -H 'sec-ch-ua-model: ""' \
+  -H 'sec-ch-ua-platform: "Windows"' \
+  -H 'sec-ch-ua-platform-version: "19.0.0"' \
+  -H 'sec-fetch-dest: document' \
+  -H 'sec-fetch-mode: navigate' \
+  -H 'sec-fetch-site: same-origin' \
+  -H 'sec-fetch-user: ?1' \
+  -H 'upgrade-insecure-requests: 1' \
+  -H 'user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36' \
+  -H 'viewport-width: 1707'

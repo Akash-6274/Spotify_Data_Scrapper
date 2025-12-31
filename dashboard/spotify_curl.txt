@@ -1,0 +1,20 @@
+curl 'https://api-partner.spotify.com/pathfinder/v2/query' \
+  -H 'accept: application/json' \
+  -H 'accept-language: en-GB' \
+  -H 'app-platform: WebPlayer' \
+  -H 'authorization: Bearer BQDoxTNBhNO53Cj2WL4h_ulnvska4r7dm8SWorbECkUL0Vn3iVZQKt5xTIUUWvhZwp1bbDdcw6od_mz_ZpKSh8P11hZSwMiosFSZayTpJAYQMtn3aCZFQ3yutsnEMV115RyNBUTKlVeUeiQbOkpZ4CjRbWW-_aMav84-uR9QmHPsnyGs_UxyPlS5tu4BBc6-yp9mlPBdm6cVoSTTv45i20-cZ1GaJf8SWgJ4o_CG6cxwuPxngX6hFIyV-WkE5R6cDqQJxck7zv9Xm7-Zwe23RCIpEAfNvoDhLHtd_TlUlxG1qc2oenxfjqNIEVvnZ4hIszjzx5P9rM2ot7TvrNfdxZ-jMxKcBNzakQWz9OL_0_y0XTGzzfJ4CGGcmdAYkrO4FQ' \
+  -H 'client-token: AAAQr5qTqxL+nYJ7eWraBnX6MgjFRgCfsugEiNX4i0jf1QeIhy3V/F00runMfPkzhifMmC86Wn2j3rAQVvnj2PJktozNWqO/cur90ZMbrcIB8Pjqdhh6/cWsvfaTf0eWJH423ylAO2dSq2f4/j1TOLYhU6+76hiZ83KJItUlLA2DH5SKmLhqczTPhSxzF7tI/n79XDiBtWdhrXS/IU79964JyF6BeYO2bBVwg610J1Bvq2mD1KoqX6PXFHMrlqPbW698yVsspl+JE7kBlARsF8ioZFEBFUx2pNLheOe+J6BqOg==' \
+  -H 'content-type: application/json;charset=UTF-8' \
+  -H 'dnt: 1' \
+  -H 'origin: https://open.spotify.com' \
+  -H 'priority: u=1, i' \
+  -H 'referer: https://open.spotify.com/' \
+  -H 'sec-ch-ua: "Not)A;Brand";v="8", "Chromium";v="138", "Google Chrome";v="138"' \
+  -H 'sec-ch-ua-mobile: ?0' \
+  -H 'sec-ch-ua-platform: "Windows"' \
+  -H 'sec-fetch-dest: empty' \
+  -H 'sec-fetch-mode: cors' \
+  -H 'sec-fetch-site: same-site' \
+  -H 'spotify-app-version: 896000000' \
+  -H 'user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36' \
+  --data-raw '{"variables":{"uri":"spotify:artist:1Xyo4u8uXC1ZmMpatF05PJ","locale":""},"operationName":"queryArtistOverview","extensions":{"persistedQuery":{"version":1,"sha256Hash":"201b66f12b062a4f2bda5e270bfe2286933d99a6bbc5d00b56764fee3343a4a3"}}}'

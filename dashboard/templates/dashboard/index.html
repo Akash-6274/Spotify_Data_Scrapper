@@ -1,0 +1,268 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <meta charset="UTF-8">
+    <title>Scraper Dashboard</title>
+    <link rel="stylesheet" href="{% static 'dashboard/styles.css' %}">
+</head>
+<body>
+<div class="container">
+    <div class="sidebar">
+        <div class="logo"><strong>Scraper Dashboard</strong></div>
+        <div class="user-info">
+            Logged in as:<br><strong>{{ request.user.username }}</strong>
+        </div>
+
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+
+        <div class="auth-block">
+                <label>Spotify Bash URL:
+                    <input type="text" id="spotifybashUrl" class="small-input">
+                </label>
+                <label>Facebook Bash URL:
+                    <input type="text" id="facebookbashUrl" class="small-input">
+                </label>
+
+
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="controls">
+            <div class="input-row">
+                                
+                            <label>Min Release Year:
+                    <select id="selectedYear" class="small-input">
+                        <option value="2020">2020</option>
+                        <option value="2021">2021</option>
+                        <option value="2022">2022</option>
+                        <option value="2023">2023</option>
+                        <option value="2024">2024</option>
+                        <option value="2025" selected>2025</option>
+                    </select>
+                </label>
+
+                <label>Maximum Listeners:
+                    <input type="number" id="input-row" class="small-input" value="50000">
+                </label>
+
+                <label><input type="radio" name="filter" value="emails" checked> Total Required Emails:
+                    <input type="number" class="small-input" value="10000">
+                </label>
+                <label><input type="radio" name="filter" value="artists"> Total Required Artist:
+                    <input type="number" class="small-input" value="10000">
+                </label>
+            </div>
+
+            <div class="button-group">
+                <button class="btn start" onclick="startScraper()">▶ Start</button>
+                <button class="btn pause" onclick="togglePause()">⏸ Pause</button>
+
+
+                <!-- <button class="btn reset">🔄 Reset DB</button> -->
+                <!-- s -->
+                <button class="btn quit" onclick="quitScraper()">❌ Quit</button>
+
+            </div>
+            <p id="loginError" style="display:none; color:red; text-align:center; font-weight:bold;"></p>
+        </div>
+
+      
+            <div class="grid-container" style="flex: 1;">
+                <h3>Scraper Logs</h3>
+                <div id="scraperLogs" class="grid-box" style="white-space:pre-wrap; word-break:break-word; font-family:monospace; height: 300px; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Dialog -->
+<!-- <div id="exportDialog" class="modal hidden">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeExportDialog()">&times;</span>
+        <h3>Select Export Format</h3>
+        <button onclick="handleExport('csv')" class="export-option">Export as CSV</button>
+        <button onclick="handleExport('xlsx')" class="export-option">Export as XLSX</button>
+    </div>
+</div> -->
+
+<script>
+
+    function togglePause() {
+    const btn = document.querySelector('.btn.pause');
+    fetch('/toggle-pause/', {
+        method: "POST",
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'toggled') {
+            const current = btn.innerText.trim();
+            btn.innerText = current === "⏸ Pause" ? "▶ Resume" : "⏸ Pause";
+            fetch("/get-scraper-logs/")
+                .then(res => res.json())
+                .then(logs => {
+                    const logBox = document.getElementById("scraperLogs");
+                    logBox.innerHTML = logs.logs.join("<br>");
+                });
+        }
+    });
+}
+
+    
+   function getCSRFToken() {
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+        const [name, value] = cookie.trim().split('=');
+        if (name === 'csrftoken') return value;
+    }
+    return '';
+}
+
+ function startScraper() {
+    const logBox = document.getElementById("scraperLogs");
+    const spotifybashUrl = document.getElementById("spotifybashUrl").value.trim();
+    const facebookbashUrl = document.getElementById("facebookbashUrl").value.trim();
+
+    if (!spotifybashUrl || !facebookbashUrl) {
+        document.getElementById("loginError").style.display = "block";
+        document.getElementById("loginError").innerText = "❌ Both Bash URLs are required.";
+        return;
+    } else {
+        document.getElementById("loginError").style.display = "none";
+    }
+
+    logBox.innerHTML = "Starting scraper...<br>";
+
+    const payload = {
+        max_listeners: document.getElementById("max_listeners").value,
+        required_emails: document.querySelector("input[name=filter][value=emails]").checked ? document.querySelectorAll("input.small-input")[2].value : 0,
+        required_artists: document.querySelector("input[name=filter][value=artists]").checked ? document.querySelectorAll("input.small-input")[3].value : 0,
+        fb_email: "",  // Optional: fill in if you later want FB login
+        spotifybashUrl: spotifybashUrl,
+        facebookbashUrl: facebookbashUrl,
+        selected_year: document.getElementById("selectedYear").value,
+        authorization: document.getElementById("authorization")?.value || "",
+        client_token: document.getElementById("clientToken")?.value || "",
+    };
+
+    fetch("/run-scraper/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCSRFToken()
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            logBox.innerHTML += "<br><span style='color:green;'>Chrome launched successfully</span><br>";
+        } else {
+            logBox.innerHTML += `<br><span style='color:red;'>Error: ${data.message}</span><br>`;
+        }
+    })
+    .catch(err => {
+        logBox.innerHTML += `<br><span style='color:red;'>JS Error: ${err.message}</span><br>`;
+    });
+}
+
+
+
+  function quitScraper() {
+    const logBox = document.getElementById("scraperLogs");
+    logBox.innerHTML = "Attempting to quit scraper...";
+
+    fetch("/quit-scraper/", {
+        method: "POST",
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        // First, show the status message
+        if (data.status === 'success') {
+            logBox.innerHTML = `<span style="color:red;">${data.message}</span>`;
+        } else {
+            logBox.innerHTML = `<span style="color:red;">Error: ${data.message}</span>`;
+        }
+
+        // Then, fetch the updated logs
+        fetch("/get-scraper-logs/")
+            .then(res => res.json())
+            .then(logs => {
+                logBox.innerHTML += "<br>" + logs.logs.join("<br>");
+            });
+    })
+    .catch(error => {
+        logBox.innerHTML = `<span style="color:red;">Request failed: ${error.message}</span>`;
+    });
+}
+
+
+document.querySelector('.btn.quit').addEventListener('click', quitScraper);
+
+    document.querySelector('.btn.reset').addEventListener('click', () => {
+        if (confirm("Are you sure you want to reset the database?")) {
+            fetch("/reset-database/", {
+                method: "POST",
+                headers: {
+                    'X-CSRFToken': getCSRFToken(),
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+            })
+            .catch(error => {
+                alert("❌ Error: " + error);
+            });
+        }
+    });
+
+    function openExportDialog() {
+        document.getElementById("exportDialog").classList.remove("hidden");
+    }
+
+    function closeExportDialog() {
+        document.getElementById("exportDialog").classList.add("hidden");
+    }
+
+   function handleExport(format) {
+    const table = document.getElementById("scrapedTable");
+
+    if (format === 'csv') {
+        let csv = [];
+        for (let row of table.rows) {
+            let cols = Array.from(row.cells).map(cell => `"${cell.innerText}"`);
+            csv.push(cols.join(","));
+        }
+        const blob = new Blob([csv.join("\n")], { type: 'text/csv' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "scraped_data.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    } else if (format === 'xlsx') {
+        const wb = XLSX.utils.table_to_book(table, { sheet: "Scraped Data" });
+        XLSX.writeFile(wb, "scraped_data.xlsx");
+    }
+
+    closeExportDialog();
+}
+</script>
+</body>
+</html>
